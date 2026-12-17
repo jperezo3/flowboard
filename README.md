@@ -142,7 +142,7 @@ Orden: **Supabase → Render → Vercel → volver a Render para CORS**. Todo us
 
 - El plan gratuito de Render apaga la API tras ~15 min sin uso: abre `/health` unos minutos antes (el primer arranque tarda ~1 min).
 - Supabase pausa el proyecto tras una semana sin actividad: entra al panel y confirma que esté activo.
-- Si algo falla en la nube, la demo funciona en local con `docker compose up -d` y `npm run dev` (ver `docs/PROMPTS.md` → "Plan B sin despliegue").
+- Si algo falla en la nube, la demo funciona en local con `docker compose up -d` y `npm run dev` (ver "Correr en local").
 
 ---
 
