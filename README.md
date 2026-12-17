@@ -32,9 +32,27 @@ Más diagramas en [docs/diagramas.md](docs/diagramas.md) y el diseño completo e
 ## Correr en local
 
 ```bash
-docker compose up -d        # API en http://localhost:8080 y PostgreSQL
+cp .env.example .env        # una sola vez: completa POSTGRES_PASSWORD y JWT_KEY (32+ caracteres)
+docker compose up -d        # API en http://localhost:8080 y PostgreSQL, con migraciones y cuenta demo
 cd web && npm install && npm run dev   # http://localhost:3000
 ```
+
+Para correr la API fuera de Docker (`cd api && dotnet run --project src/FlowBoard.Api`), copia `api/src/FlowBoard.Api/appsettings.Example.json` como `appsettings.Development.json` y completa los valores.
+
+### Endpoints disponibles
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/demo` | Registro, inicio de sesión y cuenta demo (devuelven el JWT) |
+| GET | `/api/auth/me` | Usuario del token actual |
+| GET, POST | `/api/boards` | Lista (propios y compartidos) y creación |
+| GET | `/api/boards/{id}` | Tablero completo con columnas y tarjetas |
+| POST | `/api/columns/{id}/cards` | Crea una tarjeta al final de la columna |
+| PATCH, DELETE | `/api/cards/{id}` | Edita o elimina una tarjeta (`version` en el body del PATCH) |
+| PUT | `/api/cards/{id}/position` | Mueve: `{ targetColumnId, beforeCardId, afterCardId, version }` |
+| GET | `/health` | Estado de la API y de la base de datos |
+
+Tiempo real: hub en `/hubs/board` (`JoinBoard`, `LeaveBoard`; eventos `CardCreated`, `CardUpdated`, `CardMoved`, `CardDeleted`). El cliente envía su id de conexión en el encabezado `X-SignalR-Connection-Id` para no recibir su propio evento.
 
 ---
 
