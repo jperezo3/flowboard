@@ -55,6 +55,7 @@ Para correr la API fuera de Docker (`cd api && dotnet run --project src/FlowBoar
 | GET | `/api/auth/me` | Usuario del token actual |
 | GET, POST | `/api/boards` | Lista (propios y compartidos) y creación |
 | GET | `/api/boards/{id}` | Tablero completo con columnas y tarjetas |
+| POST | `/api/boards/{id}/members` | Invita por email a un usuario registrado (solo el propietario) |
 | POST | `/api/columns/{id}/cards` | Crea una tarjeta al final de la columna |
 | PATCH, DELETE | `/api/cards/{id}` | Edita o elimina una tarjeta (`version` en el body del PATCH) |
 | PUT | `/api/cards/{id}/position` | Mueve: `{ targetColumnId, beforeCardId, afterCardId, version }` |
