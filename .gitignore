@@ -34,11 +34,4 @@ Thumbs.db
 !.vscode/extensions.json
 
 # Claude Code (configuración personal)
-.claude/
-
-# AI assistant and kit files: kept locally, not part of the project
-CLAUDE.md
-EMPEZAR_AQUI.md
-docs/PROMPTS.md
-web/AGENTS.md
-web/CLAUDE.md
+.claude/settings.local.json
