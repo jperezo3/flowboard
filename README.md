@@ -34,8 +34,16 @@ Más diagramas en [docs/diagramas.md](docs/diagramas.md) y el diseño completo e
 ```bash
 cp .env.example .env        # una sola vez: completa POSTGRES_PASSWORD y JWT_KEY (32+ caracteres)
 docker compose up -d        # API en http://localhost:8080 y PostgreSQL, con migraciones y cuenta demo
+cp web/.env.example web/.env.local     # una sola vez: API_URL y NEXT_PUBLIC_HUB_URL
 cd web && npm install && npm run dev   # http://localhost:3000
 ```
+
+Verificaciones del frontend: `cd web && npm run lint && npm run typecheck && npm test && npm run build`.
+
+| Variable (web) | Para qué | Local |
+| --- | --- | --- |
+| `API_URL` | URL de la API para el proxy REST de Next.js (solo servidor) | `http://localhost:8080` |
+| `NEXT_PUBLIC_HUB_URL` | Hub de SignalR; el navegador conecta directo | `http://localhost:8080/hubs/board` |
 
 Para correr la API fuera de Docker (`cd api && dotnet run --project src/FlowBoard.Api`), copia `api/src/FlowBoard.Api/appsettings.Example.json` como `appsettings.Development.json` y completa los valores.
 
