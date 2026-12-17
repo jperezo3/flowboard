@@ -24,8 +24,11 @@ export default function RegisterPage() {
     setError(null);
     try {
       await register(form.name, form.email, form.password);
+      // Next.js keeps this page mounted after navigating away, so clear it.
+      setForm({ name: "", email: "", password: "" });
     } catch (e) {
       setError(e instanceof ApiError ? e : new ApiError(0, { title: "Algo salió mal. Intenta de nuevo." }));
+    } finally {
       setPending(false);
     }
   }

@@ -25,6 +25,8 @@ public sealed record ColumnDto(Guid Id, string Name, double Position, uint Versi
 
 public sealed record BoardDto(Guid Id, string Name, BoardRole Role, IReadOnlyList<ColumnDto> Columns);
 
+public sealed record MemberDto(Guid UserId, string Name, string Email, BoardRole Role);
+
 public sealed record CardMovedEvent(Guid CardId, Guid ColumnId, double Position, uint Version);
 
 internal static class DtoMapping

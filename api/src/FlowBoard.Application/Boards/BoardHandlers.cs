@@ -56,6 +56,67 @@ public sealed class ListBoardsHandler(IBoardRepository boards)
     }
 }
 
+public sealed record InviteMemberCommand(Guid UserId, Guid BoardId, string Email, BoardRole Role = BoardRole.Member);
+
+public sealed class InviteMemberValidator : AbstractValidator<InviteMemberCommand>
+{
+    public InviteMemberValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty().WithMessage("El email es obligatorio.")
+            .EmailAddress().WithMessage("El email no es válido.")
+            .MaximumLength(User.EmailMaxLength);
+        RuleFor(x => x.Role).IsInEnum();
+    }
+}
+
+/// <summary>HU-06: only the owner invites, and only registered users can be invited.</summary>
+public sealed class InviteMemberHandler(
+    IBoardRepository boards,
+    IUserRepository users,
+    IUnitOfWork unitOfWork,
+    IValidator<InviteMemberCommand> validator,
+    TimeProvider clock)
+{
+    public async Task<Result<MemberDto>> HandleAsync(InviteMemberCommand command, CancellationToken ct)
+    {
+        var board = await boards.GetWithMembersAsync(command.BoardId, ct);
+        if (board is null)
+        {
+            return Error.NotFound("el tablero");
+        }
+
+        var inviterRole = board.Members.FirstOrDefault(m => m.UserId == command.UserId)?.Role;
+        if (inviterRole != BoardRole.Owner)
+        {
+            return new Error(ErrorType.Forbidden, "forbidden", "Solo el propietario puede invitar miembros.");
+        }
+
+        if (await validator.ValidateToErrorAsync(command, ct) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var invitee = await users.GetByEmailAsync(User.NormalizeEmail(command.Email), ct);
+        if (invitee is null)
+        {
+            return new Error(
+                ErrorType.NotFound,
+                "user.not_found",
+                "No hay ninguna cuenta con ese email. Pídele que se registre primero.");
+        }
+
+        if (board.IsMember(invitee.Id))
+        {
+            return new Error(ErrorType.Conflict, "member.exists", "Esa persona ya es miembro del tablero.");
+        }
+
+        boards.AddMember(board.AddMember(invitee.Id, command.Role, clock.GetUtcNow()));
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return new MemberDto(invitee.Id, invitee.Name, invitee.Email, command.Role);
+    }
+}
+
 public sealed class GetBoardHandler(IBoardRepository boards)
 {
     public async Task<Result<BoardDto>> HandleAsync(Guid userId, Guid boardId, CancellationToken ct)

@@ -21,6 +21,11 @@ public interface IBoardRepository
 
     Task<bool> ExistsAsync(Guid boardId, CancellationToken ct);
 
+    /// <summary>The board with its members, tracked for update, or null.</summary>
+    Task<Board?> GetWithMembersAsync(Guid boardId, CancellationToken ct);
+
+    void AddMember(BoardMember member);
+
     /// <summary>The user's role on the board, or null when they are not a member.</summary>
     Task<BoardRole?> GetRoleAsync(Guid boardId, Guid userId, CancellationToken ct);
 

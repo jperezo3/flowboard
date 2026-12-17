@@ -47,14 +47,20 @@ public sealed class Board
         return board;
     }
 
-    public void AddMember(Guid userId, BoardRole role, DateTimeOffset now)
+    public bool IsMember(Guid userId) => _members.Any(m => m.UserId == userId);
+
+    /// <summary>Adds a member. Requires <see cref="Members"/> to be loaded.</summary>
+    /// <exception cref="InvalidOperationException">The user is already a member.</exception>
+    public BoardMember AddMember(Guid userId, BoardRole role, DateTimeOffset now)
     {
-        if (_members.Any(m => m.UserId == userId))
+        if (IsMember(userId))
         {
-            return;
+            throw new InvalidOperationException("The user is already a member of this board.");
         }
 
-        _members.Add(new BoardMember(Id, userId, role, now));
+        var member = new BoardMember(Id, userId, role, now);
+        _members.Add(member);
+        return member;
     }
 }
 

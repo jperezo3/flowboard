@@ -31,6 +31,11 @@ internal sealed class BoardRepository(AppDbContext db) : IBoardRepository
     public Task<bool> ExistsAsync(Guid boardId, CancellationToken ct) =>
         db.Boards.AnyAsync(b => b.Id == boardId, ct);
 
+    public Task<Board?> GetWithMembersAsync(Guid boardId, CancellationToken ct) =>
+        db.Boards.Include(b => b.Members).FirstOrDefaultAsync(b => b.Id == boardId, ct);
+
+    public void AddMember(BoardMember member) => db.BoardMembers.Add(member);
+
     public async Task<BoardRole?> GetRoleAsync(Guid boardId, Guid userId, CancellationToken ct) =>
         await db.BoardMembers
             .Where(m => m.BoardId == boardId && m.UserId == userId)

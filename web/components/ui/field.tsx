@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 
 export function Field({
   label,
@@ -6,7 +6,7 @@ export function Field({
   id,
   className = "",
   ...props
-}: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; id: string }) {
+}: ComponentProps<"input"> & { label: string; error?: string; id: string }) {
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">

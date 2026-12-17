@@ -21,8 +21,12 @@ export default function LoginPage() {
     setError(null);
     try {
       await action();
+      // Next.js keeps this page mounted after navigating away, so clear it for the next sign-in.
+      setEmail("");
+      setPassword("");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Algo salió mal. Intenta de nuevo.");
+    } finally {
       setPending(null);
     }
   }

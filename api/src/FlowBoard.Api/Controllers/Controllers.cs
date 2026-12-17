@@ -15,6 +15,8 @@ public sealed record LoginRequest(string Email, string Password);
 
 public sealed record CreateBoardRequest(string Name, Guid? Id = null);
 
+public sealed record InviteMemberRequest(string Email, BoardRole Role = BoardRole.Member);
+
 public sealed record CreateCardRequest(
     string Title,
     string? Description,
@@ -80,6 +82,13 @@ public sealed class BoardsController : ApiControllerBase
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, GetBoardHandler handler, CancellationToken ct) =>
         ToActionResult(await handler.HandleAsync(UserId, id, ct));
+
+    /// <summary>HU-06: the owner invites a registered user by email.</summary>
+    [HttpPost("{id:guid}/members")]
+    public async Task<IActionResult> InviteMember(Guid id, InviteMemberRequest request, InviteMemberHandler handler, CancellationToken ct) =>
+        ToActionResult(
+            await handler.HandleAsync(new InviteMemberCommand(UserId, id, request.Email, request.Role), ct),
+            StatusCodes.Status201Created);
 }
 
 [Route("api/columns")]

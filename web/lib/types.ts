@@ -61,6 +61,13 @@ export interface CardMovedEvent {
 }
 
 /** RFC 9457 ProblemDetails as returned by the API. */
+export interface Member {
+  userId: string;
+  name: string;
+  email: string;
+  role: BoardRole;
+}
+
 export interface Problem {
   title?: string;
   status?: number;

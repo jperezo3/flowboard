@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<CreateBoardHandler>();
         services.AddScoped<ListBoardsHandler>();
         services.AddScoped<GetBoardHandler>();
+        services.AddScoped<InviteMemberHandler>();
 
         services.AddScoped<CreateCardHandler>();
         services.AddScoped<UpdateCardHandler>();

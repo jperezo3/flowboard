@@ -38,6 +38,7 @@ import {
 import { useBoardRealtime, type RealtimeStatus } from "@/lib/realtime/use-board-realtime";
 import type { Board, Card } from "@/lib/types";
 import { BoardColumn, BoardSkeleton } from "./board-column";
+import { InviteDialog } from "./invite-dialog";
 
 type EditorState =
   | { mode: "create"; columnId: string }
@@ -60,6 +61,7 @@ export function BoardView() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [inviting, setInviting] = useState(false);
   const dragSnapshot = useRef<Board | null>(null);
   const lastDragEnd = useRef(0);
 
@@ -272,6 +274,7 @@ export function BoardView() {
   const editingCard = editor?.mode === "edit" && board ? findCard(board, editor.cardId) : undefined;
   const editingVersion = editor?.mode === "edit" ? editor.version : 0;
   const closeEditor = useCallback(() => setEditor(null), []);
+  const closeInvite = useCallback(() => setInviting(false), []);
 
   return (
     <div className="flex h-dvh flex-col">
@@ -284,6 +287,17 @@ export function BoardView() {
         </Link>
         <h1 className="min-w-0 truncate text-base font-semibold text-slate-900">{board?.name ?? " "}</h1>
         <StatusPill status={status} />
+        {board?.role === "Owner" && (
+          <button
+            type="button"
+            onClick={() => setInviting(true)}
+            aria-label="Invitar"
+            className="ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50"
+          >
+            <span aria-hidden>+</span>
+            <span className="hidden sm:inline">Invitar</span>
+          </button>
+        )}
       </AppHeader>
 
       <main className="min-h-0 flex-1">
@@ -330,6 +344,10 @@ export function BoardView() {
           </DndContext>
         )}
       </main>
+
+      <AnimatePresence>
+        {inviting && board && <InviteDialog key="invite" boardId={board.id} onClose={closeInvite} />}
+      </AnimatePresence>
 
       <AnimatePresence>
         {editor?.mode === "create" && (
