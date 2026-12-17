@@ -1,0 +1,62 @@
+name: api
+
+on:
+  push:
+    branches: [main]
+    paths: ["api/**", ".github/workflows/api.yml"]
+  pull_request:
+    paths: ["api/**", ".github/workflows/api.yml"]
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build, format and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore FlowBoard.sln
+
+      - name: Build
+        run: dotnet build FlowBoard.sln --no-restore -c Release
+
+      - name: Check format
+        run: dotnet format FlowBoard.sln --verify-no-changes --no-restore
+
+      - name: Test
+        run: dotnet test FlowBoard.sln --no-build -c Release --logger "trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-test-results
+          path: api/TestResults
+
+  docker:
+    name: Docker image
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same image Render builds from api/Dockerfile; this only proves it builds.
+      - name: Build image
+        run: docker build -t flowboard-api:${{ github.sha }} ./api
